@@ -142,6 +142,8 @@ export default function Therapists() {
       profilePhoto: t.profilePhoto || '',
       name: t.name || '',
       title: t.title || '',
+      email: t.email || '',
+      password: '',
       specialization: t.specialization || (t.specialties ? t.specialties.join(', ') : 'Anxiety, Stress & Relationship Therapy'),
       experience: t.experience || '6+ Years',
       qualification: t.qualification || 'M.A. Psychology, M.Phil Clinical Psychology',
@@ -680,7 +682,7 @@ export default function Therapists() {
 
                     <div>
                       <label className="block text-xs font-bold text-slate-600 uppercase mb-1.5">
-                        Login Password {editingId ? '(Leave blank to keep current)' : ''}
+                        Login Password {editingTherapist ? '(Leave blank to keep current)' : ''}
                       </label>
                       <input
                         type="password"
