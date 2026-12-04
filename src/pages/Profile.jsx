@@ -2,17 +2,17 @@ import React, { useState, useEffect, useRef } from 'react';
 import API from '../api/client';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
-import { 
-  MdPerson, 
-  MdMail, 
-  MdPhone, 
-  MdWork, 
-  MdDescription, 
-  MdCameraAlt, 
-  MdSave, 
-  MdLock, 
-  MdVisibility, 
-  MdVisibilityOff, 
+import {
+  MdPerson,
+  MdMail,
+  MdPhone,
+  MdWork,
+  MdDescription,
+  MdCameraAlt,
+  MdSave,
+  MdLock,
+  MdVisibility,
+  MdVisibilityOff,
   MdCheckCircle,
   MdZoomIn,
   MdZoomOut,
@@ -25,7 +25,7 @@ import {
 export default function Profile() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  
+
   // Profile Form state
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -77,7 +77,7 @@ export default function Profile() {
         setTitle(u.title || 'Lead Administrator & Care Director');
         setBio(u.bio || 'Dedicated to clinical excellence, confidential counselling operations, and seamless care journeys across Neuravia.');
         setAvatar(u.avatar || '');
-        
+
         // update local storage
         localStorage.setItem('neuravia_admin_user', JSON.stringify(u));
       }
@@ -173,16 +173,16 @@ export default function Profile() {
       }
 
       ctx.drawImage(
-        image, 
-        -drawW / 2 + (offsetX * (size / 100)), 
-        -drawH / 2 + (offsetY * (size / 100)), 
-        drawW, 
+        image,
+        -drawW / 2 + (offsetX * (size / 100)),
+        -drawH / 2 + (offsetY * (size / 100)),
+        drawW,
         drawH
       );
       ctx.restore();
 
       const adjustedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-      
+
       // Upload to server category folder: uploads/admin/
       API.post('/upload/base64', {
         image: adjustedDataUrl,
@@ -260,7 +260,7 @@ export default function Profile() {
         setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
-        
+
         // Dispatch custom event to notify Layout header/sidebar to re-render
         window.dispatchEvent(new Event('admin_profile_updated'));
       }
@@ -283,7 +283,7 @@ export default function Profile() {
 
       {/* Main Profile Card */}
       <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
-        
+
         {/* Banner with brand palette */}
         <div className="h-36 sm:h-44 bg-gradient-to-r from-[#083058] via-[#0c4a6e] to-[#00839a] relative p-6 flex items-end">
           <div className="absolute top-4 right-4 flex items-center gap-2 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-white text-xs font-semibold">
@@ -295,15 +295,15 @@ export default function Profile() {
         {/* Avatar Bar & Quick Meta */}
         <div className="px-6 sm:px-10 pb-8 pt-0 relative">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 -mt-16 sm:-mt-20 mb-6">
-            
+
             {/* Interactive Avatar Frame */}
             <div className="relative group shrink-0">
               <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full border-4 border-white shadow-xl bg-slate-100 overflow-hidden relative flex items-center justify-center">
                 {avatar ? (
-                  <img 
-                    src={resolveImageUrl(avatar)} 
-                    alt={name} 
-                    className="w-full h-full object-cover" 
+                  <img
+                    src={resolveImageUrl(avatar)}
+                    alt={name}
+                    className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full bg-[#00839a]/15 text-[#00839a] flex items-center justify-center font-bold text-3xl sm:text-4xl">
@@ -333,12 +333,12 @@ export default function Profile() {
                 <MdCameraAlt size={16} />
               </button>
 
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                onChange={handleFileSelect} 
-                accept="image/*" 
-                className="hidden" 
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileSelect}
+                accept="image/*"
+                className="hidden"
               />
             </div>
 
@@ -382,7 +382,7 @@ export default function Profile() {
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-8">
-            
+
             {/* Section 1: General Info */}
             <div>
               <div className="border-b border-slate-100 pb-3 mb-5">
@@ -421,7 +421,7 @@ export default function Profile() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="admin@neuravia.in"
+                      placeholder="admin@theneuravia.com"
                       required
                       className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#00839a] focus:bg-white transition-colors"
                     />
@@ -576,7 +576,7 @@ export default function Profile() {
       {adjustModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95 duration-200">
-            
+
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-bold text-[#083058]">Adjust Profile Photo</h3>
@@ -612,7 +612,7 @@ export default function Profile() {
 
             {/* Adjustment Sliders */}
             <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/60 text-xs">
-              
+
               {/* Zoom Slider */}
               <div className="space-y-1">
                 <div className="flex justify-between font-semibold text-slate-600">

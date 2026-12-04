@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/client';
 import toast from 'react-hot-toast';
-import { 
-  MdCampaign, 
-  MdSend, 
-  MdNotificationsActive, 
-  MdPerson, 
-  MdPsychology, 
+import {
+  MdCampaign,
+  MdSend,
+  MdNotificationsActive,
+  MdPerson,
+  MdPsychology,
   MdGroups,
   MdCheckCircle
 } from 'react-icons/md';
@@ -135,11 +135,10 @@ export default function Announcements() {
             <button
               type="button"
               onClick={() => setRecipientTarget('all')}
-              className={`flex items-center justify-center gap-2.5 p-3.5 rounded-xl border text-sm font-semibold transition-all ${
-                recipientTarget === 'all'
+              className={`flex items-center justify-center gap-2.5 p-3.5 rounded-xl border text-sm font-semibold transition-all ${recipientTarget === 'all'
                   ? 'border-[#00839a] bg-teal-50 text-[#00839a] shadow-sm'
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <MdGroups size={20} />
               <span>Everyone (All App Users)</span>
@@ -148,11 +147,10 @@ export default function Announcements() {
             <button
               type="button"
               onClick={() => setRecipientTarget('single_customer')}
-              className={`flex items-center justify-center gap-2.5 p-3.5 rounded-xl border text-sm font-semibold transition-all ${
-                recipientTarget === 'single_customer'
+              className={`flex items-center justify-center gap-2.5 p-3.5 rounded-xl border text-sm font-semibold transition-all ${recipientTarget === 'single_customer'
                   ? 'border-[#083058] bg-slate-100 text-[#083058] shadow-sm'
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <MdPerson size={20} />
               <span>Specific Customer</span>
@@ -161,11 +159,10 @@ export default function Announcements() {
             <button
               type="button"
               onClick={() => setRecipientTarget('single_therapist')}
-              className={`flex items-center justify-center gap-2.5 p-3.5 rounded-xl border text-sm font-semibold transition-all ${
-                recipientTarget === 'single_therapist'
+              className={`flex items-center justify-center gap-2.5 p-3.5 rounded-xl border text-sm font-semibold transition-all ${recipientTarget === 'single_therapist'
                   ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-sm'
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <MdPsychology size={20} />
               <span>Specific Therapist</span>
@@ -210,7 +207,7 @@ export default function Announcements() {
               <option value="">-- Choose Therapist --</option>
               {therapists.map((t) => (
                 <option key={t._id} value={t._id}>
-                  {t.name} ({t.title || t.specialization}) • {t.email || 'care@neuravia.in'}
+                  {t.name} ({t.title || t.specialization}) • {t.email || 'care@theneuravia.com'}
                 </option>
               ))}
             </select>
@@ -269,8 +266,8 @@ export default function Announcements() {
               recipientTarget === 'all'
                 ? 'Broadcast to Everyone'
                 : recipientTarget === 'single_therapist'
-                ? 'Send to Selected Therapist'
-                : 'Send to Selected Customer'
+                  ? 'Send to Selected Therapist'
+                  : 'Send to Selected Customer'
             )}
           </button>
         </div>

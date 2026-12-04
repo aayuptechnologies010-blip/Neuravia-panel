@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, Link } from 'react-router-dom';
-import { 
-  MdDashboard, 
-  MdEventNote, 
-  MdPsychology, 
-  MdMailOutline, 
-  MdLocalOffer, 
-  MdLogout, 
-  MdMenu, 
+import {
+  MdDashboard,
+  MdEventNote,
+  MdPsychology,
+  MdMailOutline,
+  MdLocalOffer,
+  MdLogout,
+  MdMenu,
   MdClose,
   MdShield,
   MdAccountCircle,
@@ -84,30 +84,29 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-[#fbfdfc] flex font-sans text-slate-800">
-      
+
       {/* Mobile Backdrop */}
       {sidebarOpen && (
-        <div 
+        <div
           onClick={() => setSidebarOpen(false)}
           className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 lg:hidden"
         />
       )}
 
       {/* Sidebar Navigation */}
-      <aside className={`fixed lg:sticky top-0 h-screen w-64 bg-white border-r border-slate-200 z-50 flex flex-col transition-transform duration-300 ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-      }`}>
+      <aside className={`fixed lg:sticky top-0 h-screen w-64 bg-white border-r border-slate-200 z-50 flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}>
         {/* Brand Logo & Header */}
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <img 
-              src="/logo.png" 
-              alt="Neuravia" 
-              className="h-10 w-auto object-contain" 
+            <img
+              src="/logo.png"
+              alt="Neuravia"
+              className="h-10 w-auto object-contain"
             />
           </Link>
-          <button 
-            onClick={() => setSidebarOpen(false)} 
+          <button
+            onClick={() => setSidebarOpen(false)}
             className="lg:hidden text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
           >
             <MdClose size={22} />
@@ -127,11 +126,10 @@ export default function Layout() {
                 to={item.path}
                 end={item.path === '/'}
                 onClick={() => setSidebarOpen(false)}
-                className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                  isActive 
-                    ? 'bg-[#083058] text-white shadow-sm' 
+                className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${isActive
+                    ? 'bg-[#083058] text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-[#083058]'
-                }`}
+                  }`}
               >
                 <Icon size={20} className="shrink-0" />
                 <span>{item.label}</span>
@@ -142,17 +140,17 @@ export default function Layout() {
 
         {/* Admin User Footer Box */}
         <div className="p-4 border-t border-slate-100 bg-[#fbfdfc]">
-          <Link 
-            to="/profile" 
+          <Link
+            to="/profile"
             className="flex items-center justify-between mb-3 px-1 py-1 rounded-xl hover:bg-slate-100/70 transition-colors group"
             title="Edit Profile"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               {adminUser.avatar ? (
-                <img 
-                  src={resolveImageUrl(adminUser.avatar)} 
-                  alt={adminUser.name} 
-                  className="w-9 h-9 rounded-full object-cover border border-[#00839a]/30 shrink-0" 
+                <img
+                  src={resolveImageUrl(adminUser.avatar)}
+                  alt={adminUser.name}
+                  className="w-9 h-9 rounded-full object-cover border border-[#00839a]/30 shrink-0"
                 />
               ) : (
                 <div className="w-9 h-9 rounded-full bg-[#00839a]/10 text-[#00839a] flex items-center justify-center font-bold text-xs shrink-0">
@@ -163,7 +161,7 @@ export default function Layout() {
                 <p className="text-xs font-bold text-[#083058] group-hover:text-[#00839a] truncate transition-colors">
                   {adminUser.name || 'Admin'}
                 </p>
-                <p className="text-[10px] text-slate-400 truncate">{adminUser.email || 'care@neuravia.in'}</p>
+                <p className="text-[10px] text-slate-400 truncate">{adminUser.email || 'care@theneuravia.com'}</p>
               </div>
             </div>
           </Link>
@@ -212,10 +210,10 @@ export default function Layout() {
                 {adminUser.name || 'Admin'}
               </span>
               {adminUser.avatar ? (
-                <img 
-                  src={resolveImageUrl(adminUser.avatar)} 
-                  alt={adminUser.name} 
-                  className="w-7 h-7 rounded-full object-cover border border-[#00839a]/40" 
+                <img
+                  src={resolveImageUrl(adminUser.avatar)}
+                  alt={adminUser.name}
+                  className="w-7 h-7 rounded-full object-cover border border-[#00839a]/40"
                 />
               ) : (
                 <div className="w-7 h-7 rounded-full bg-[#083058] text-white flex items-center justify-center font-bold text-xs">

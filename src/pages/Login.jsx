@@ -37,17 +37,17 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-[#fbfdfc] flex items-center justify-center p-4 text-slate-800">
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden">
-        
+
         {/* Soft Background Accents */}
         <div className="absolute top-0 right-0 w-40 h-40 bg-[#00839a]/10 rounded-full blur-2xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-40 h-40 bg-[#083058]/5 rounded-full blur-2xl pointer-events-none" />
 
         {/* Brand Icon */}
         <div className="text-center mb-8">
-          <img 
-            src="/logo.png" 
-            alt="Neuravia" 
-            className="h-12 w-auto mx-auto object-contain mb-4" 
+          <img
+            src="/logo.png"
+            alt="Neuravia"
+            className="h-12 w-auto mx-auto object-contain mb-4"
           />
           <h1 className="text-xl font-bold text-[#083058] tracking-tight">Management Portal</h1>
           <p className="text-xs text-slate-500 mt-1">Sign in with your administrator credentials</p>
@@ -65,7 +65,7 @@ export default function Login() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@neuravia.in"
+                placeholder="admin@theneuravia.com"
                 required
                 className="w-full pl-10 pr-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#00839a] focus:bg-white transition-colors"
               />
@@ -110,7 +110,7 @@ export default function Login() {
           </div>
         </form>
 
-      
+
 
       </div>
     </div>

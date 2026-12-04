@@ -4,21 +4,21 @@ import API from '../api/client';
 import { TableSkeleton } from '../components/SkeletonLoader';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
-import { 
-  MdAdd, 
-  MdEdit, 
-  MdDelete, 
-  MdVerified, 
-  MdSearch, 
-  MdStar, 
-  MdAccessTime, 
-  MdLanguage, 
-  MdSchool, 
-  MdWork, 
-  MdPayment, 
-  MdPsychology, 
-  MdVisibility, 
-  MdClose, 
+import {
+  MdAdd,
+  MdEdit,
+  MdDelete,
+  MdVerified,
+  MdSearch,
+  MdStar,
+  MdAccessTime,
+  MdLanguage,
+  MdSchool,
+  MdWork,
+  MdPayment,
+  MdPsychology,
+  MdVisibility,
+  MdClose,
   MdSave,
   MdCameraAlt,
   MdEventAvailable,
@@ -283,14 +283,14 @@ export default function Therapists() {
 
   // Filter list
   const filteredTherapists = therapists.filter(t => {
-    const matchesSearch = 
+    const matchesSearch =
       t.name?.toLowerCase().includes(search.toLowerCase()) ||
       t.title?.toLowerCase().includes(search.toLowerCase()) ||
       t.specialization?.toLowerCase().includes(search.toLowerCase()) ||
       (t.languages && JSON.stringify(t.languages).toLowerCase().includes(search.toLowerCase()));
 
-    const matchesMode = filterMode === 'all' 
-      ? true 
+    const matchesMode = filterMode === 'all'
+      ? true
       : (t.sessionMode || '').toLowerCase().includes(filterMode.toLowerCase());
 
     return matchesSearch && matchesMode;
@@ -298,7 +298,7 @@ export default function Therapists() {
 
   return (
     <div className="space-y-6">
-      
+
       {/* Header & Main Call to Action */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -353,7 +353,7 @@ export default function Therapists() {
             className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#00839a] focus:bg-white transition-colors"
           />
         </div>
-        
+
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600">
             <MdFilterList size={16} />
@@ -403,19 +403,19 @@ export default function Therapists() {
               <tbody className="divide-y divide-slate-100">
                 {filteredTherapists.map((t) => (
                   <tr key={t._id} className="hover:bg-slate-50/70 transition-colors">
-                    
+
                     {/* Column 1: Photo, Name, Verified Badge */}
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-3.5">
                         <div className="relative shrink-0">
-                          <img 
-                            src={resolveImageUrl(t.profilePhoto, 'https://images.unsplash.com/photo-1594824813637-8e6f14ddbd66?auto=format&fit=crop&w=200&q=80')} 
+                          <img
+                            src={resolveImageUrl(t.profilePhoto, 'https://images.unsplash.com/photo-1594824813637-8e6f14ddbd66?auto=format&fit=crop&w=200&q=80')}
                             alt={t.name}
-                            className="w-12 h-12 rounded-full object-cover border-2 border-slate-200 shadow-xs" 
+                            className="w-12 h-12 rounded-full object-cover border-2 border-slate-200 shadow-xs"
                           />
                           {t.isVerified !== false && (
-                            <span 
-                              className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-xs text-[#00839a]" 
+                            <span
+                              className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-xs text-[#00839a]"
                               title="Neuravia Verified"
                             >
                               <MdVerified size={16} />
@@ -484,15 +484,15 @@ export default function Therapists() {
                     {/* Column 6: Actions */}
                     <td className="py-4 px-5 text-right">
                       <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                      {!t.isActive && (
-                        <button
-                          onClick={() => handleApproveTherapist(t)}
-                          className="px-2.5 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
-                          title="Verify & Approve"
-                        >
-                          Approve
-                        </button>
-                      )}
+                        {!t.isActive && (
+                          <button
+                            onClick={() => handleApproveTherapist(t)}
+                            className="px-2.5 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+                            title="Verify & Approve"
+                          >
+                            Approve
+                          </button>
+                        )}
                         <button
                           onClick={() => navigate(`/therapists/${t._id}/analytics`)}
                           className="p-2 text-slate-600 hover:text-[#00839a] bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
@@ -529,7 +529,7 @@ export default function Therapists() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-3xl w-full my-8 shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-            
+
             {/* Modal Header */}
             <div className="p-6 bg-[#083058] text-white flex items-center justify-between">
               <div>
@@ -553,33 +553,30 @@ export default function Therapists() {
               <button
                 type="button"
                 onClick={() => setActiveTab('basic')}
-                className={`py-3 px-4 border-b-2 cursor-pointer transition-colors ${
-                  activeTab === 'basic' 
-                    ? 'border-[#00839a] text-[#00839a] bg-white rounded-t-xl' 
+                className={`py-3 px-4 border-b-2 cursor-pointer transition-colors ${activeTab === 'basic'
+                    ? 'border-[#00839a] text-[#00839a] bg-white rounded-t-xl'
                     : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
+                  }`}
               >
                 1. Profile &amp; Photo
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('clinical')}
-                className={`py-3 px-4 border-b-2 cursor-pointer transition-colors ${
-                  activeTab === 'clinical' 
-                    ? 'border-[#00839a] text-[#00839a] bg-white rounded-t-xl' 
+                className={`py-3 px-4 border-b-2 cursor-pointer transition-colors ${activeTab === 'clinical'
+                    ? 'border-[#00839a] text-[#00839a] bg-white rounded-t-xl'
                     : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
+                  }`}
               >
                 2. Clinical &amp; Qualifications
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('logistics')}
-                className={`py-3 px-4 border-b-2 cursor-pointer transition-colors ${
-                  activeTab === 'logistics' 
-                    ? 'border-[#00839a] text-[#00839a] bg-white rounded-t-xl' 
+                className={`py-3 px-4 border-b-2 cursor-pointer transition-colors ${activeTab === 'logistics'
+                    ? 'border-[#00839a] text-[#00839a] bg-white rounded-t-xl'
                     : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
+                  }`}
               >
                 3. Logistics, Rates &amp; Bio
               </button>
@@ -587,7 +584,7 @@ export default function Therapists() {
 
             {/* Modal Body Form */}
             <form onSubmit={handleFormSubmit} className="p-6 sm:p-8 overflow-y-auto flex-1 space-y-6">
-              
+
               {/* TAB 1: BASIC INFO & PHOTO */}
               {activeTab === 'basic' && (
                 <div className="space-y-6">
@@ -675,7 +672,7 @@ export default function Therapists() {
                         type="email"
                         value={formData.email || ''}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="therapist@neuravia.in"
+                        placeholder="therapist@theneuravia.com"
                         className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#00839a] focus:bg-white"
                       />
                     </div>
@@ -719,11 +716,10 @@ export default function Therapists() {
                                     : [...selectedList, spec.name];
                                   setFormData({ ...formData, specialization: next.join(', ') });
                                 }}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                                  isSelected
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${isSelected
                                     ? 'bg-[#083058] text-white border-[#083058]'
                                     : 'bg-white text-slate-700 border-slate-200 hover:border-[#00839a]'
-                                }`}
+                                  }`}
                               >
                                 {spec.icon || '🧠'} {spec.name}
                               </button>
@@ -996,7 +992,7 @@ export default function Therapists() {
       {previewModalOpen && editingTherapist && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6 relative max-h-[90vh] overflow-y-auto">
-            
+
             <button
               onClick={() => setPreviewModalOpen(false)}
               className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
