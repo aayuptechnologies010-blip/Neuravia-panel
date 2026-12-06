@@ -78,6 +78,8 @@ export default function Layout() {
     { label: 'Therapists', path: '/therapists', icon: MdPsychology },
     { label: 'Enquiries', path: '/enquiries', icon: MdMailOutline },
     { label: 'Plans & Pricing', path: '/plans', icon: MdLocalOffer },
+    { label: 'SEO Management', path: '/seo', icon: MdBarChart },
+    { label: 'Blog Management', path: '/blogs', icon: MdCampaign },
     { label: 'Reports & Analytics', path: '/reports', icon: MdBarChart },
     { label: 'Admin Profile', path: '/profile', icon: MdAccountCircle }
   ];

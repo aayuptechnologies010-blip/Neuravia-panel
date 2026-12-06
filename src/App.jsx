@@ -15,6 +15,8 @@ import Specialities from './pages/Specialities';
 import Enquiries from './pages/Enquiries';
 import Plans from './pages/Plans';
 import Profile from './pages/Profile';
+import SeoManagement from './pages/SeoManagement';
+import BlogManagement from './pages/BlogManagement';
 import Reports from './pages/Reports';
 
 // Protected Route Guard
@@ -54,6 +56,8 @@ export default function App() {
           <Route path="announcements" element={<Announcements />} />
           <Route path="customers" element={<Customers />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="seo" element={<SeoManagement />} />
+          <Route path="blogs" element={<BlogManagement />} />
         </Route>
 
         {/* Fallback */}
