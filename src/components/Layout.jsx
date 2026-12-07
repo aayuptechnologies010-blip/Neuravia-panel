@@ -81,6 +81,7 @@ export default function Layout() {
     { label: 'SEO Management', path: '/seo', icon: MdBarChart },
     { label: 'Blog Management', path: '/blogs', icon: MdCampaign },
     { label: 'IndexNow', path: '/indexnow', icon: MdCampaign },
+    { label: 'Invoices', path: '/invoices', icon: MdLocalOffer },
     { label: 'Reports & Analytics', path: '/reports', icon: MdBarChart },
     { label: 'Admin Profile', path: '/profile', icon: MdAccountCircle }
   ];
@@ -97,7 +98,7 @@ export default function Layout() {
       )}
 
       {/* Sidebar Navigation */}
-      <aside className={`fixed lg:sticky top-0 h-screen w-64 bg-white border-r border-slate-200 z-50 flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+      <aside className={`fixed lg:sticky top-0 h-screen w-64 bg-white border-r border-slate-200 z-50 flex flex-col transition-transform duration-300 print:hidden ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}>
         {/* Brand Logo & Header */}
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
@@ -181,7 +182,7 @@ export default function Layout() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Navbar */}
-        <header className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-200 px-6 py-3.5 z-30 flex items-center justify-between">
+        <header className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-200 px-6 py-3.5 z-30 flex items-center justify-between print:hidden">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}

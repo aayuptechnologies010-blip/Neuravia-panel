@@ -18,6 +18,7 @@ import Profile from './pages/Profile';
 import SeoManagement from './pages/SeoManagement';
 import BlogManagement from './pages/BlogManagement';
 import IndexNowManagement from './pages/IndexNowManagement';
+import InvoiceGenerator from './pages/InvoiceGenerator';
 import Reports from './pages/Reports';
 
 // Protected Route Guard
@@ -60,6 +61,7 @@ export default function App() {
           <Route path="seo" element={<SeoManagement />} />
           <Route path="blogs" element={<BlogManagement />} />
           <Route path="indexnow" element={<IndexNowManagement />} />
+          <Route path="invoices" element={<InvoiceGenerator />} />
         </Route>
 
         {/* Fallback */}
