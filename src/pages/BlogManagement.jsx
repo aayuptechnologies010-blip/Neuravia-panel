@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, Save, Plus, Trash2 } from 'lucide-react';
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -191,28 +193,14 @@ export default function BlogManagement() {
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-semibold text-slate-700">Article Content *</label>
-              <div className="flex gap-1">
-                {['<h2>Heading</h2>', '<h3>Subheading</h3>', '<b>Bold</b>', '<i>Italic</i>', '<ul>\n  <li>Item</li>\n</ul>'].map((snippet) => (
-                  <button
-                    key={snippet}
-                    type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, content: `${prev.content ? prev.content + '\n' : ''}${snippet}` }))}
-                    className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-mono text-slate-700"
-                  >
-                    {snippet.split('>')[0].replace('<', '')}
-                  </button>
-                ))}
-              </div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Article Content *</label>
+            <div className="bg-white rounded-lg overflow-hidden">
+              <ReactQuill
+                theme="snow"
+                value={form.content}
+                onChange={(val) => setForm((prev) => ({ ...prev, content: val }))}
+              />
             </div>
-            <textarea
-              rows={6}
-              required
-              value={form.content}
-              onChange={(e) => setForm({ ...form, content: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono"
-            />
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
