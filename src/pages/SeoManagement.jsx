@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Globe, Save, Plus, Trash2, Eye, ArrowLeft, List, LayoutGrid } from 'lucide-react';
+import { Globe, Save, Plus, Trash2, Eye, ArrowLeft, List, LayoutGrid, X } from 'lucide-react';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 
@@ -27,6 +27,7 @@ export default function SeoManagement() {
   const [page, setPage] = useState(1);
   const perPage = 6;
   const [form, setForm] = useState(emptyForm);
+  const [previewSeo, setPreviewSeo] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -254,6 +255,7 @@ export default function SeoManagement() {
               <h3 className="font-bold text-slate-900 text-sm line-clamp-2">{c.seoTitle}</h3>
               <p className="text-xs text-slate-500 line-clamp-2">{c.seoDescription}</p>
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onClick={() => setPreviewSeo(c)} className="px-3 py-1.5 rounded-lg bg-teal-50 text-xs font-semibold text-teal-700 inline-flex items-center gap-1"><Eye size={13} /> View</button>
                 <button type="button" onClick={() => handleEdit(c)} className="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700">Edit</button>
                 <button type="button" onClick={() => handleDelete(c._id)} className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><Trash2 size={15} /></button>
               </div>
@@ -288,6 +290,7 @@ export default function SeoManagement() {
                         </button>
                       </td>
                       <td className="px-5 py-4 text-right space-x-2">
+                        <button type="button" onClick={() => setPreviewSeo(c)} className="px-3 py-1.5 rounded-lg bg-teal-50 text-xs font-semibold text-teal-700 hover:bg-teal-100 inline-flex items-center gap-1"><Eye size={13} /> View</button>
                         <button type="button" onClick={() => handleEdit(c)} className="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 hover:bg-slate-200">Edit</button>
                         <button type="button" onClick={() => handleDelete(c._id)} className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 inline-flex"><Trash2 size={15} /></button>
                       </td>
@@ -306,6 +309,31 @@ export default function SeoManagement() {
           <div className="flex gap-2">
             <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold disabled:opacity-50">Previous</button>
             <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold disabled:opacity-50">Next</button>
+          </div>
+        </div>
+      )}
+      {/* SEO View Modal */}
+      {previewSeo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-4">
+            <button type="button" onClick={() => setPreviewSeo(null)} className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700">
+              <X size={20} />
+            </button>
+            <h2 className="text-lg font-bold text-slate-900">SEO Details — {previewSeo.path}</h2>
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <p className="text-xs text-emerald-700">https://www.theneuravia.com{previewSeo.path}</p>
+              <p className="text-base font-medium text-blue-700">{previewSeo.seoTitle}</p>
+              <p className="text-xs text-slate-600">{previewSeo.seoDescription}</p>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3 text-xs">
+              <div><strong className="text-slate-700">Primary Keyword:</strong> {previewSeo.primaryKeyword || '-'}</div>
+              <div><strong className="text-slate-700">H1 Heading:</strong> {previewSeo.h1 || '-'}</div>
+              <div><strong className="text-slate-700">Canonical:</strong> {previewSeo.canonical || '-'}</div>
+              <div><strong className="text-slate-700">Status:</strong> {previewSeo.status} {previewSeo.noIndex ? '(NoIndex)' : ''}</div>
+            </div>
+            {previewSeo.visibleContent && (
+              <div className="border-t border-slate-100 pt-3 prose prose-slate max-w-none text-sm" dangerouslySetInnerHTML={{ __html: previewSeo.visibleContent }} />
+            )}
           </div>
         </div>
       )}

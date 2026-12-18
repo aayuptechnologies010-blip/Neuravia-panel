@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Save, Plus, Trash2, ArrowLeft, Eye, Heart, Share2, LayoutGrid, List } from 'lucide-react';
+import { FileText, Save, Plus, Trash2, ArrowLeft, Eye, Heart, Share2, LayoutGrid, List, X } from 'lucide-react';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 
@@ -29,6 +29,7 @@ export default function BlogManagement() {
   const perPage = 6;
   const [form, setForm] = useState(emptyBlog);
   const [editingId, setEditingId] = useState(null);
+  const [previewBlog, setPreviewBlog] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -370,6 +371,7 @@ export default function BlogManagement() {
                 </div>
               </div>
               <div className="px-4 py-3 border-t border-slate-100 flex justify-end gap-2">
+                <button type="button" onClick={() => setPreviewBlog(b)} className="px-3 py-1.5 rounded-lg bg-teal-50 text-xs font-semibold text-teal-700 inline-flex items-center gap-1"><Eye size={13} /> View</button>
                 <button type="button" onClick={() => handleEdit(b)} className="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700">Edit</button>
                 <button type="button" onClick={() => handleDelete(b._id)} className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><Trash2 size={15} /></button>
               </div>
@@ -433,6 +435,13 @@ export default function BlogManagement() {
                     <td className="px-5 py-4 text-right space-x-2">
                       <button
                         type="button"
+                        onClick={() => setPreviewBlog(b)}
+                        className="px-3 py-1.5 rounded-lg bg-teal-50 text-xs font-semibold text-teal-700 hover:bg-teal-100 inline-flex items-center gap-1"
+                      >
+                        <Eye size={13} /> View
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => handleEdit(b)}
                         className="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 hover:bg-slate-200"
                       >
@@ -476,6 +485,23 @@ export default function BlogManagement() {
             >
               Next
             </button>
+          </div>
+        </div>
+      )}
+      {/* Blog View Modal */}
+      {previewBlog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+          <div className="bg-white rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-4">
+            <button type="button" onClick={() => setPreviewBlog(null)} className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700">
+              <X size={20} />
+            </button>
+            <span className="inline-block px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold uppercase">{previewBlog.category}</span>
+            <h2 className="text-2xl font-bold text-slate-900">{previewBlog.title}</h2>
+            <p className="text-xs text-slate-500">By {previewBlog.authorName} {previewBlog.reviewerName ? `• Reviewed by ${previewBlog.reviewerName}` : ''} • /{previewBlog.slug}</p>
+            {previewBlog.featuredImage && (
+              <img src={previewBlog.featuredImage} alt={previewBlog.title} className="w-full max-h-64 object-cover rounded-xl border border-slate-200" />
+            )}
+            <div className="prose prose-slate max-w-none text-sm leading-relaxed border-t border-slate-100 pt-4" dangerouslySetInnerHTML={{ __html: previewBlog.content }} />
           </div>
         </div>
       )}
