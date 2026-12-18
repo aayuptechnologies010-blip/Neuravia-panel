@@ -326,13 +326,20 @@ export default function SeoManagement() {
               <p className="text-xs text-slate-600">{previewSeo.seoDescription}</p>
             </div>
             <div className="grid sm:grid-cols-2 gap-3 text-xs">
+              <div className="sm:col-span-2"><strong className="text-slate-700">Meta Title:</strong> {previewSeo.seoTitle || '-'}</div>
+              <div className="sm:col-span-2"><strong className="text-slate-700">Meta Description:</strong> {previewSeo.seoDescription || '-'}</div>
               <div><strong className="text-slate-700">Primary Keyword:</strong> {previewSeo.primaryKeyword || '-'}</div>
+              <div><strong className="text-slate-700">Secondary Keywords:</strong> {Array.isArray(previewSeo.secondaryKeywords) && previewSeo.secondaryKeywords.length > 0 ? previewSeo.secondaryKeywords.join(', ') : '-'}</div>
               <div><strong className="text-slate-700">H1 Heading:</strong> {previewSeo.h1 || '-'}</div>
               <div><strong className="text-slate-700">Canonical:</strong> {previewSeo.canonical || '-'}</div>
-              <div><strong className="text-slate-700">Status:</strong> {previewSeo.status} {previewSeo.noIndex ? '(NoIndex)' : ''}</div>
+              <div><strong className="text-slate-700">Status:</strong> {previewSeo.status} {previewSeo.noIndex ? '(NoIndex)' : '(Indexable)'}</div>
+              <div><strong className="text-slate-700">Last Updated:</strong> {previewSeo.updatedAt ? new Date(previewSeo.updatedAt).toLocaleString('en-IN') : '-'}</div>
             </div>
             {previewSeo.visibleContent && (
-              <div className="border-t border-slate-100 pt-3 prose prose-slate max-w-none text-sm" dangerouslySetInnerHTML={{ __html: previewSeo.visibleContent }} />
+              <div
+                className="border-t border-slate-100 pt-4 text-sm text-slate-700 leading-relaxed [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-[#083058] [&_h2]:mb-2 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#083058] [&_h3]:mt-3 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_p]:mb-2"
+                dangerouslySetInnerHTML={{ __html: previewSeo.visibleContent }}
+              />
             )}
           </div>
         </div>
