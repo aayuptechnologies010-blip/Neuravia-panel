@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import {
   Search,
   Plus,
@@ -13,9 +14,13 @@ import {
   CreditCard,
   Copy,
   Check,
+  Printer,
+  ExternalLink,
 } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const GOOGLE_SHEET_URL =
+  'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing';
 
 const formatINR = (num) =>
   new Intl.NumberFormat('en-IN', {
@@ -30,6 +35,15 @@ const STATUS_BADGE = {
   Pending: 'bg-rose-50 text-rose-700 border-rose-200',
 };
 
+const PLAN_FILTERS = [
+  { label: 'All Plans', value: 'All' },
+  { label: '1st Session', value: '1' },
+  { label: '5th Session', value: '5' },
+  { label: '10th Session', value: '10' },
+  { label: '16th Session', value: '16' },
+  { label: '25th Session', value: '25' },
+];
+
 export default function ClientSessions() {
   const [enrollments, setEnrollments] = useState([]);
   const [summary, setSummary] = useState({
@@ -42,10 +56,13 @@ export default function ClientSessions() {
     pendingCount: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [therapists, setTherapists] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [planFilter, setPlanFilter] = useState('All');
 
   const [selected, setSelected] = useState(null);
+  const [scheduleItem, setScheduleItem] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showWebhookModal, setShowWebhookModal] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -72,6 +89,7 @@ export default function ClientSessions() {
       setLoading(true);
       const params = new URLSearchParams();
       if (statusFilter !== 'All') params.set('status', statusFilter);
+      if (planFilter !== 'All') params.set('sessions', planFilter);
       if (search.trim()) params.set('search', search.trim());
 
       const res = await fetch(`${API_BASE}/enrollments?${params.toString()}`);
@@ -89,7 +107,23 @@ export default function ClientSessions() {
 
   useEffect(() => {
     fetchEnrollments();
-  }, [statusFilter]);
+  }, [statusFilter, planFilter]);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/therapists`)
+      .then((r) => r.json())
+      .then((json) => {
+        const list = Array.isArray(json)
+          ? json
+          : Array.isArray(json.data)
+          ? json.data
+          : Array.isArray(json.therapists)
+          ? json.therapists
+          : [];
+        setTherapists(list);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -124,20 +158,25 @@ export default function ClientSessions() {
     }
   };
 
-  const handleUpdateSessions = async (updatedSessions) => {
-    if (!selected) return;
+  const handleUpdateSessions = async (targetItem, updatedSessions) => {
+    if (!targetItem) return;
     try {
-      const res = await fetch(`${API_BASE}/enrollments/${selected._id}`, {
+      const res = await fetch(`${API_BASE}/enrollments/${targetItem._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessions: updatedSessions }),
       });
       const json = await res.json();
       if (json.success) {
-        setSelected(json.data);
+        setScheduleItem(null);
+        setSelected(null);
+        toast.success('Session schedule saved & email sent!');
         fetchEnrollments();
+      } else {
+        toast.error(json.message || 'Failed to update sessions');
       }
     } catch (err) {
+      toast.error('Error saving session updates');
       console.error('Update session error:', err);
     }
   };
@@ -176,38 +215,188 @@ export default function ClientSessions() {
     }
   };
 
-  const appsScriptCode = `function onFormSubmit(e) {
-  var itemResponses = e.response.getItemResponses();
-  var data = {};
-  for (var i = 0; i < itemResponses.length; i++) {
-    var title = itemResponses[i].getItem().getTitle().toLowerCase();
-    var val = itemResponses[i].getResponse();
-    if (title.includes('name')) data.clientName = val;
-    else if (title.includes('mobile') || title.includes('phone')) data.mobile = val;
-    else if (title.includes('email')) data.email = val;
-    else if (title.includes('plan') || title.includes('session')) data.planName = val;
-    else if (title.includes('total')) data.totalAmount = Number(val);
-    else if (title.includes('paid') || title.includes('amount')) data.paidAmount = Number(val);
-    else if (title.includes('mode') || title.includes('upi')) data.paymentMode = val;
+  const handleDeduplicate = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/enrollments/deduplicate`, { method: 'POST' });
+      const json = await res.json();
+      if (json.success) {
+        fetchEnrollments();
+      }
+    } catch (err) {
+      console.error('Deduplicate error:', err);
+    }
+  };
+
+  const handlePrintInvoice = (item) => {
+    const invNo = `INV-${String(item._id || '').slice(-6).toUpperCase()}`;
+    const today = new Date().toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+    const win = window.open('', '_blank', 'width=850,height=950');
+    if (!win) return;
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>${item.clientName} - Invoice ${invNo}</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #092b49; padding: 40px; max-width: 760px; margin: auto; }
+            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #008c91; padding-bottom: 16px; }
+            .brand h1 { margin: 0; font-size: 28px; color: #005b83; }
+            .brand p { margin: 4px 0 0; font-size: 12px; color: #555; }
+            .inv-title { text-align: right; }
+            .inv-title h2 { margin: 0; font-size: 24px; color: #008c91; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; }
+            .box h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; color: #008c91; border-left: 4px solid #54b900; padding-left: 8px; }
+            .box p { margin: 5px 0; font-size: 13px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 13px; }
+            th { background: #006d77; color: #fff; padding: 12px; text-align: left; }
+            td { padding: 12px; border-bottom: 1px solid #d9ecec; }
+            .totals { margin-top: 24px; text-align: right; font-size: 15px; }
+            .totals .grand { font-size: 24px; font-weight: bold; color: #007e78; margin-top: 6px; }
+            .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #ccc; font-size: 12px; color: #666; display: flex; justify-content: space-between; }
+            @media print { body { padding: 16px; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="brand">
+              <h1>Neuravia</h1>
+              <p>Mental Health Organisation · Where Minds Find Peace.</p>
+            </div>
+            <div class="inv-title">
+              <h2>OFFICIAL INVOICE</h2>
+              <p style="font-size:12px;margin:4px 0 0;">${invNo} · ${today}</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <h3>Billed To</h3>
+              <p><strong>${item.clientName}</strong></p>
+              <p>Mobile: ${item.mobile}</p>
+              ${item.email ? `<p>Email: ${item.email}</p>` : ''}
+              ${item.gender || item.age ? `<p>Gender: ${item.gender || '-'} | Age: ${item.age || '-'}</p>` : ''}
+            </div>
+            <div class="box">
+              <h3>Payment Summary</h3>
+              <p>Status: <strong>${item.paymentStatus}</strong></p>
+              <p>Paid Amount: <strong>${formatINR(item.paidAmount)}</strong></p>
+              <p>Remaining Balance: <strong>${formatINR(item.remainingAmount)}</strong></p>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Category</th>
+                <th>Session Plan</th>
+                <th style="text-align:right;">Total Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>${item.category || 'Counselling'}${item.otherCategory ? ` (${item.otherCategory})` : ''}</td>
+                <td>${item.planName} (${item.totalSessions} Session${item.totalSessions > 1 ? 's' : ''})</td>
+                <td style="text-align:right;font-weight:bold;">${formatINR(item.totalAmount)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="totals">
+            <div>Paid: ${formatINR(item.paidAmount)} · Remaining: ${formatINR(item.remainingAmount)}</div>
+            <div class="grand">Total: ${formatINR(item.totalAmount)}</div>
+          </div>
+          <div class="footer">
+            <div>Website: www.theneuravia.com · Email: neuravia.support@gmail.com</div>
+            <div>Phone: +91 89573 82813</div>
+          </div>
+          <script>window.onload = function() { window.print(); }</script>
+        </body>
+      </html>
+    `);
+    win.document.close();
+  };
+
+  const appsScriptCode = `function mapFields(title, val, data) {
+  var t = String(title).toLowerCase();
+  var v = String(val || '').trim();
+  if (!v) return;
+
+  if (t.includes('full name') || t === 'name') data.clientName = v;
+  else if (t.includes('mobile') || t.includes('phone')) data.mobile = v;
+  else if (t.includes('email')) data.email = v;
+  else if (t === 'age') data.age = v;
+  else if (t === 'gender') data.gender = v;
+  else if (t.includes('category selection')) data.category = v;
+  else if (t.includes('if other')) data.otherCategory = v;
+  else if (t.includes('timestamp')) data.submittedAt = v;
+  else if (t.includes('session selection') || t.includes('plan')) data.planName = v;
+  else if (t.includes('scan and pay') || t.includes('fee')) {
+    var num = Number(v.replace(/[^0-9.]/g, ''));
+    if (num > 0) {
+      data.paidAmount = num;
+      data.totalAmount = num;
+    } else if (/paid|done|yes|pay/i.test(v)) {
+      data.paidAmount = 699;
+      data.totalAmount = 699;
+    }
+  } else if (t.includes('screenshot')) {
+    data.paymentScreenshot = v;
+    data.note = 'Screenshot: ' + v;
   }
-  UrlFetchApp.fetch('${API_BASE}/enrollments/webhook', {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify(data)
-  });
+}
+
+function onFormSubmit(e) {
+  var data = { paymentMode: 'UPI' };
+  if (e && e.namedValues) {
+    var nv = e.namedValues;
+    for (var key in nv) {
+      var val = nv[key] && nv[key][0] ? nv[key][0] : '';
+      mapFields(key, val, data);
+    }
+  } else if (e && e.response) {
+    var itemResponses = e.response.getItemResponses();
+    for (var i = 0; i < itemResponses.length; i++) {
+      mapFields(itemResponses[i].getItem().getTitle(), itemResponses[i].getResponse(), data);
+    }
+  }
+  if (data.clientName && data.mobile) {
+    UrlFetchApp.fetch('${API_BASE}/enrollments/webhook', {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(data)
+    });
+  }
 }`;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 max-w-full mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Client Sessions & Payments</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Track multi-session plans (1, 5, 6, 10, 16, 25), installment payments & Google Form sync.
+            Track 1st, 5th, 10th, 16th & 25th session plans, Google Sheet data, therapists & invoices.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={GOOGLE_SHEET_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition"
+          >
+            <ExternalLink className="w-4 h-4" />
+            Open Google Sheet
+          </a>
+          <button
+            onClick={handleDeduplicate}
+            className="px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition"
+          >
+            Fix Duplicate Amounts
+          </button>
           <button
             onClick={() => setShowWebhookModal(true)}
             className="px-4 py-2 text-sm font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 transition"
@@ -257,7 +446,7 @@ export default function ClientSessions() {
 
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 text-sm">
-            <span>Filter by Status</span>
+            <span>Payment Status</span>
             <Clock className="w-4 h-4 text-amber-500" />
           </div>
           <div className="flex flex-wrap gap-1.5 mt-3">
@@ -278,77 +467,116 @@ export default function ClientSessions() {
         </div>
       </div>
 
-      {/* Search */}
-      <form onSubmit={handleSearchSubmit} className="flex gap-2">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by client name, mobile, email or plan..."
-            className="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-          />
+      {/* Plan Filters + Search */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {PLAN_FILTERS.map((pf) => (
+            <button
+              key={pf.value}
+              onClick={() => setPlanFilter(pf.value)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition ${
+                planFilter === pf.value
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {pf.label}
+            </button>
+          ))}
         </div>
-        <button
-          type="submit"
-          className="px-4 py-2 text-sm font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800"
-        >
-          Search
-        </button>
-      </form>
 
-      {/* Table */}
+        <form onSubmit={handleSearchSubmit} className="flex gap-2">
+          <div className="relative w-64">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name, mobile, email..."
+              className="w-full pl-9 pr-4 py-1.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-4 py-1.5 text-sm font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800"
+          >
+            Search
+          </button>
+        </form>
+      </div>
+
+      {/* Single-Line Horizontal Scroll Table */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-600 font-medium border-b border-slate-200">
+          <table className="w-full text-sm text-left whitespace-nowrap">
+            <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 text-xs uppercase tracking-wider">
               <tr>
-                <th className="py-3.5 px-4">Client</th>
+                <th className="py-3.5 px-4">Timestamp</th>
+                <th className="py-3.5 px-4">Full Name</th>
+                <th className="py-3.5 px-4">Mobile</th>
+                <th className="py-3.5 px-4">Email</th>
+                <th className="py-3.5 px-4">Age</th>
+                <th className="py-3.5 px-4">Gender</th>
+                <th className="py-3.5 px-4">Category</th>
                 <th className="py-3.5 px-4">Plan</th>
                 <th className="py-3.5 px-4">Sessions</th>
+                <th className="py-3.5 px-4">Therapist</th>
                 <th className="py-3.5 px-4">Paid / Total</th>
                 <th className="py-3.5 px-4">Remaining</th>
                 <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4">Source</th>
+                <th className="py-3.5 px-4">Screenshot</th>
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan="8" className="py-8 text-center text-slate-400">
+                  <td colSpan="15" className="py-8 text-center text-slate-400">
                     Loading enrollments...
                   </td>
                 </tr>
               ) : enrollments.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="py-8 text-center text-slate-400">
+                  <td colSpan="15" className="py-8 text-center text-slate-400">
                     No enrollments found.
                   </td>
                 </tr>
               ) : (
                 enrollments.map((item) => {
                   const completed = (item.sessions || []).filter((s) => s.status === 'Completed').length;
+                  const therapistList = Array.from(
+                    new Set((item.sessions || []).map((s) => s.therapistName).filter(Boolean))
+                  ).join(', ');
                   return (
                     <tr key={item._id} className="hover:bg-slate-50/70">
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-slate-900">{item.clientName}</div>
-                        <div className="text-xs text-slate-500">{item.mobile}</div>
+                      <td className="py-3 px-4 text-xs text-slate-500">
+                        {item.submittedAt || new Date(item.createdAt).toLocaleDateString('en-IN')}
                       </td>
-                      <td className="py-3.5 px-4 font-medium text-slate-700">{item.planName}</td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-4 font-semibold text-slate-900">{item.clientName}</td>
+                      <td className="py-3 px-4 text-slate-700">{item.mobile}</td>
+                      <td className="py-3 px-4 text-xs text-slate-500">{item.email || '-'}</td>
+                      <td className="py-3 px-4 text-slate-600">{item.age || '-'}</td>
+                      <td className="py-3 px-4 text-slate-600">{item.gender || '-'}</td>
+                      <td className="py-3 px-4 text-slate-700">
+                        {item.category || '-'}
+                        {item.otherCategory ? ` (${item.otherCategory})` : ''}
+                      </td>
+                      <td className="py-3 px-4 font-medium text-slate-800">{item.planName}</td>
+                      <td className="py-3 px-4">
                         <span className="font-semibold text-teal-700">{completed}</span>
                         <span className="text-slate-400"> / {item.totalSessions}</span>
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-4 text-xs text-slate-700">
+                        {therapistList || <span className="text-slate-400">Unassigned</span>}
+                      </td>
+                      <td className="py-3 px-4">
                         <span className="font-semibold text-emerald-700">{formatINR(item.paidAmount)}</span>
                         <span className="text-slate-400"> / {formatINR(item.totalAmount)}</span>
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-rose-600">
+                      <td className="py-3 px-4 font-semibold text-rose-600">
                         {formatINR(item.remainingAmount)}
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-4">
                         <span
                           className={`inline-flex px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
                             STATUS_BADGE[item.paymentStatus] || STATUS_BADGE.Pending
@@ -357,14 +585,41 @@ export default function ClientSessions() {
                           {item.paymentStatus}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-500">{item.source}</td>
-                      <td className="py-3.5 px-4 text-right space-x-2">
+                      <td className="py-3 px-4 text-xs">
+                        {item.paymentScreenshot ? (
+                          <a
+                            href={item.paymentScreenshot}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-teal-600 hover:underline font-medium"
+                          >
+                            View Proof
+                          </a>
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-right space-x-1">
                         <button
                           onClick={() => setSelected(item)}
                           className="p-1.5 text-teal-600 hover:bg-teal-50 rounded-md"
-                          title="View & Manage Sessions"
+                          title="View Details"
                         >
                           <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setScheduleItem(item)}
+                          className="p-1.5 text-amber-600 hover:bg-amber-50 rounded-md"
+                          title="Schedule Session"
+                        >
+                          <Calendar className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handlePrintInvoice(item)}
+                          className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-md"
+                          title="Print Invoice"
+                        >
+                          <Printer className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(item._id)}
@@ -394,6 +649,7 @@ export default function ClientSessions() {
                 </h2>
                 <p className="text-sm text-slate-500">
                   {selected.mobile} {selected.email ? `· ${selected.email}` : ''}
+                  {selected.category ? ` · ${selected.category}` : ''}
                 </p>
               </div>
               <button onClick={() => setSelected(null)} className="p-1 text-slate-400 hover:text-slate-600">
@@ -404,8 +660,38 @@ export default function ClientSessions() {
             {/* Payment Summary */}
             <div className="grid grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
               <div>
-                <p className="text-xs text-slate-500">Final Plan Amount</p>
-                <p className="text-lg font-bold text-slate-900">{formatINR(selected.totalAmount)}</p>
+                <p className="text-xs text-slate-500">Final Plan Amount (₹)</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <input
+                    type="number"
+                    value={selected.totalAmount ?? ''}
+                    onChange={(e) =>
+                      setSelected({
+                        ...selected,
+                        totalAmount: e.target.value === '' ? '' : Number(e.target.value),
+                      })
+                    }
+                    className="w-28 px-2 py-1 text-sm font-bold text-slate-900 border border-slate-300 rounded bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await fetch(`${API_BASE}/enrollments/${selected._id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ totalAmount: Number(selected.totalAmount) || 0 }),
+                      });
+                      const json = await res.json();
+                      if (json.success) {
+                        setSelected(json.data);
+                        fetchEnrollments();
+                      }
+                    }}
+                    className="px-2.5 py-1 text-xs font-medium bg-slate-900 text-white rounded hover:bg-slate-800"
+                  >
+                    Save
+                  </button>
+                </div>
               </div>
               <div>
                 <p className="text-xs text-slate-500">Paid So Far</p>
@@ -466,10 +752,10 @@ export default function ClientSessions() {
             {/* Session-by-Session Schedule */}
             <div>
               <h3 className="text-sm font-bold text-slate-800 mb-3">
-                Session Schedule ({selected.totalSessions} Sessions)
+                Session Schedule ({selected.totalSessions} Session{selected.totalSessions > 1 ? 's' : ''})
               </h3>
               <div className="space-y-2">
-                {(selected.sessions || []).map((sess, idx) => (
+                {(selected.sessions || []).slice(0, selected.totalSessions).map((sess, idx) => (
                   <div
                     key={sess.sessionNumber || idx}
                     className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3 bg-slate-50 rounded-lg border border-slate-200 text-sm"
@@ -500,7 +786,8 @@ export default function ClientSessions() {
                     />
                     <input
                       type="text"
-                      placeholder="Therapist Name"
+                      list="therapist-options"
+                      placeholder="Select / Type Therapist"
                       value={sess.therapistName || ''}
                       onChange={(e) => {
                         const copy = [...selected.sessions];
@@ -509,6 +796,11 @@ export default function ClientSessions() {
                       }}
                       className="sm:col-span-3 px-2 py-1 border border-slate-200 rounded bg-white text-xs"
                     />
+                    <datalist id="therapist-options">
+                      {therapists.map((t) => (
+                        <option key={t._id} value={t.name} />
+                      ))}
+                    </datalist>
                     <select
                       value={sess.status || 'Pending'}
                       onChange={(e) => {
@@ -523,18 +815,142 @@ export default function ClientSessions() {
                       <option value="Completed">Completed</option>
                       <option value="Cancelled">Cancelled</option>
                     </select>
+                    <input
+                      type="url"
+                      placeholder="Google Meet Link (https://meet.google.com/...)"
+                      value={sess.meetLink || ''}
+                      onChange={(e) => {
+                        const copy = [...selected.sessions];
+                        copy[idx] = { ...copy[idx], meetLink: e.target.value };
+                        setSelected({ ...selected, sessions: copy });
+                      }}
+                      className="sm:col-span-12 px-2.5 py-1.5 border border-slate-200 rounded bg-white text-xs"
+                    />
                   </div>
                 ))}
               </div>
               <div className="mt-4 flex justify-end">
                 <button
-                  onClick={() => handleUpdateSessions(selected.sessions)}
+                  onClick={() => handleUpdateSessions(selected, selected.sessions)}
                   className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   Save Session Updates
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Schedule-Only Modal */}
+      {scheduleItem && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5">
+            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+              <div>
+                <h2 className="text-xl font-bold text-slate-900">
+                  Schedule Sessions — {scheduleItem.clientName}
+                </h2>
+                <p className="text-sm text-slate-500">
+                  {scheduleItem.planName} ({scheduleItem.totalSessions} Session{scheduleItem.totalSessions > 1 ? 's' : ''})
+                </p>
+              </div>
+              <button onClick={() => setScheduleItem(null)} className="p-1 text-slate-400 hover:text-slate-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {(scheduleItem.sessions || []).slice(0, scheduleItem.totalSessions).map((sess, idx) => (
+                <div
+                  key={sess.sessionNumber || idx}
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3 bg-slate-50 rounded-lg border border-slate-200 text-sm"
+                >
+                  <div className="sm:col-span-2 font-semibold text-slate-700">
+                    Session #{sess.sessionNumber}
+                  </div>
+                  <input
+                    type="date"
+                    value={sess.date || ''}
+                    onChange={(e) => {
+                      const copy = [...scheduleItem.sessions];
+                      copy[idx] = { ...copy[idx], date: e.target.value };
+                      setScheduleItem({ ...scheduleItem, sessions: copy });
+                    }}
+                    className="sm:col-span-3 px-2 py-1 border border-slate-200 rounded bg-white text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Time (e.g. 5:00 PM)"
+                    value={sess.time || ''}
+                    onChange={(e) => {
+                      const copy = [...scheduleItem.sessions];
+                      copy[idx] = { ...copy[idx], time: e.target.value };
+                      setScheduleItem({ ...scheduleItem, sessions: copy });
+                    }}
+                    className="sm:col-span-2 px-2 py-1 border border-slate-200 rounded bg-white text-xs"
+                  />
+                  <select
+                    value={sess.therapistName || ''}
+                    onChange={(e) => {
+                      const copy = [...scheduleItem.sessions];
+                      copy[idx] = { ...copy[idx], therapistName: e.target.value };
+                      setScheduleItem({ ...scheduleItem, sessions: copy });
+                    }}
+                    className="sm:col-span-3 px-2 py-1 border border-slate-200 rounded bg-white text-xs"
+                  >
+                    <option value="">Select Therapist</option>
+                    {therapists.map((t) => (
+                      <option key={t._id || t.name} value={t.name}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={sess.status || 'Pending'}
+                    onChange={(e) => {
+                      const copy = [...scheduleItem.sessions];
+                      copy[idx] = { ...copy[idx], status: e.target.value };
+                      setScheduleItem({ ...scheduleItem, sessions: copy });
+                    }}
+                    className="sm:col-span-2 px-2 py-1 border border-slate-200 rounded bg-white text-xs font-medium"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                  <input
+                    type="url"
+                    placeholder="Google Meet Link (https://meet.google.com/...)"
+                    value={sess.meetLink || ''}
+                    onChange={(e) => {
+                      const copy = [...scheduleItem.sessions];
+                      copy[idx] = { ...copy[idx], meetLink: e.target.value };
+                      setScheduleItem({ ...scheduleItem, sessions: copy });
+                    }}
+                    className="sm:col-span-12 px-2.5 py-1.5 border border-slate-200 rounded bg-white text-xs"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setScheduleItem(null)}
+                className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => handleUpdateSessions(scheduleItem, scheduleItem.sessions)}
+                className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                Save Session Updates
+              </button>
             </div>
           </div>
         </div>
@@ -594,7 +1010,6 @@ export default function ClientSessions() {
                   >
                     <option value="1 Session">1 Session</option>
                     <option value="5 Sessions">5 Sessions</option>
-                    <option value="6 Sessions">6 Sessions</option>
                     <option value="10 Sessions">10 Sessions</option>
                     <option value="16 Sessions">16 Sessions</option>
                     <option value="25 Sessions">25 Sessions</option>

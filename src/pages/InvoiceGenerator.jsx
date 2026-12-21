@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Plus, Download, Upload, Trash2, Printer, List, LayoutGrid, X, Edit2 } from 'lucide-react';
+import { FileText, Plus, Download, Upload, Trash2, Printer, List, LayoutGrid, X, Edit2, Search } from 'lucide-react';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const STORAGE_KEY = 'neuravia_admin_invoices';
 
 const emptyInvoice = {
@@ -27,6 +28,42 @@ export default function InvoiceGenerator() {
   const [form, setForm] = useState(emptyInvoice);
   const [error, setError] = useState('');
   const [previewInv, setPreviewInv] = useState(null);
+  const [clients, setClients] = useState([]);
+  const [clientQuery, setClientQuery] = useState('');
+
+  useEffect(() => {
+    if (isModalOpen && clients.length === 0) {
+      fetch(`${API_BASE}/enrollments`)
+        .then((r) => r.json())
+        .then((json) => {
+          if (json.success && Array.isArray(json.data)) setClients(json.data);
+        })
+        .catch(() => {});
+    }
+  }, [isModalOpen]);
+
+  const handleSelectClient = (c) => {
+    const parts = String(c.clientName || '').trim().split(/\s+/);
+    const firstName = parts[0] || '';
+    const lastName = parts.slice(1).join(' ') || '-';
+    const lastPay = (c.payments && c.payments[c.payments.length - 1]) || {};
+    setForm({
+      ...form,
+      firstName,
+      lastName,
+      mobile: c.mobile || '',
+      email: c.email || '',
+      category: c.category || 'Counselling',
+      sessionType: c.planName || '1st Session',
+      amount: String(c.paidAmount || c.totalAmount || '699'),
+      gender: c.gender || 'Female',
+      age: c.age ? String(c.age) : '',
+      paymentStatus: c.paymentStatus || 'Paid',
+      paymentMode: lastPay.mode || 'UPI',
+      date: new Date().toISOString().split('T')[0],
+    });
+    setClientQuery('');
+  };
 
   useEffect(() => {
     try {
@@ -268,6 +305,49 @@ export default function InvoiceGenerator() {
           <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button type="button" onClick={() => setIsModalOpen(false)} className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700"><X size={20} /></button>
             <h2 className="text-lg font-bold text-slate-900 mb-4">{editingId ? 'Edit Invoice' : 'Add New Invoice'}</h2>
+            {!editingId && (
+              <div className="mb-4 relative">
+                <div className="relative">
+                  <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={clientQuery}
+                    onChange={(e) => setClientQuery(e.target.value)}
+                    placeholder="Search client by Name, Mobile, Email or ID to auto-fill..."
+                    className="w-full pl-9 pr-3 py-2 rounded-lg border border-teal-200 bg-teal-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                {clientQuery.trim() && (
+                  <div className="absolute z-20 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-slate-100">
+                    {clients
+                      .filter((c) => {
+                        const q = clientQuery.toLowerCase();
+                        return (
+                          (c.clientName || '').toLowerCase().includes(q) ||
+                          (c.mobile || '').toLowerCase().includes(q) ||
+                          (c.email || '').toLowerCase().includes(q) ||
+                          (c._id || '').toLowerCase().includes(q)
+                        );
+                      })
+                      .slice(0, 8)
+                      .map((c) => (
+                        <button
+                          key={c._id}
+                          type="button"
+                          onClick={() => handleSelectClient(c)}
+                          className="w-full text-left px-3 py-2 hover:bg-teal-50 text-xs flex items-center justify-between"
+                        >
+                          <div>
+                            <span className="font-semibold text-slate-900">{c.clientName}</span>
+                            <span className="text-slate-500 ml-2">{c.mobile}</span>
+                          </div>
+                          <span className="text-teal-700 font-medium">{c.planName} · ₹{c.paidAmount}</span>
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+            )}
             {error && <div className="mb-3 p-2.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-medium">{error}</div>}
             <form onSubmit={handleSave} className="grid grid-cols-2 gap-3">
               <input type="text" required placeholder="First Name *" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 text-sm" />

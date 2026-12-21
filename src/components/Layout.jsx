@@ -70,20 +70,20 @@ export default function Layout() {
 
   const navItems = [
     { label: 'Dashboard', path: '/', icon: MdDashboard },
-    { label: 'Bookings', path: '/bookings', icon: MdEventNote },
+    // { label: 'Bookings', path: '/bookings', icon: MdEventNote },
     { label: 'Specialities', path: '/specialities', icon: MdCategory },
-    { label: 'Legal & Policies', path: '/legal', icon: MdGavel },
-    { label: 'Announcements', path: '/announcements', icon: MdCampaign },
-    { label: 'Customers', path: '/customers', icon: MdPeople },
-    { label: 'Therapists', path: '/therapists', icon: MdPsychology },
-    { label: 'Enquiries', path: '/enquiries', icon: MdMailOutline },
     { label: 'Plans & Pricing', path: '/plans', icon: MdLocalOffer },
+    { label: 'Therapists', path: '/therapists', icon: MdPsychology },
+    { label: 'Customers', path: '/customers', icon: MdPeople },
+    { label: 'Client Sessions', path: '/client-sessions', icon: MdEventNote },
+    { label: 'Invoices', path: '/invoices', icon: MdLocalOffer },
+    { label: 'Enquiries', path: '/enquiries', icon: MdMailOutline },
+    { label: 'Announcements', path: '/announcements', icon: MdCampaign },
+    { label: 'Reports & Analytics', path: '/reports', icon: MdBarChart },
     { label: 'SEO Management', path: '/seo', icon: MdBarChart },
     { label: 'Blog Management', path: '/blogs', icon: MdCampaign },
     { label: 'IndexNow', path: '/indexnow', icon: MdCampaign },
-    { label: 'Invoices', path: '/invoices', icon: MdLocalOffer },
-    { label: 'Client Sessions', path: '/client-sessions', icon: MdEventNote },
-    { label: 'Reports & Analytics', path: '/reports', icon: MdBarChart },
+    { label: 'Legal & Policies', path: '/legal', icon: MdGavel },
     { label: 'Admin Profile', path: '/profile', icon: MdAccountCircle }
   ];
 
