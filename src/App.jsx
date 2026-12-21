@@ -19,6 +19,7 @@ import SeoManagement from './pages/SeoManagement';
 import BlogManagement from './pages/BlogManagement';
 import IndexNowManagement from './pages/IndexNowManagement';
 import InvoiceGenerator from './pages/InvoiceGenerator';
+import ClientSessions from './pages/ClientSessions';
 import Reports from './pages/Reports';
 
 // Protected Route Guard
@@ -36,7 +37,7 @@ export default function App() {
       <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
       <Routes>
         <Route path="/login" element={<Login />} />
-        
+
         {/* Protected Admin Routes */}
         <Route
           path="/"
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="blogs" element={<BlogManagement />} />
           <Route path="indexnow" element={<IndexNowManagement />} />
           <Route path="invoices" element={<InvoiceGenerator />} />
+          <Route path="client-sessions" element={<ClientSessions />} />
         </Route>
 
         {/* Fallback */}

@@ -82,6 +82,7 @@ export default function Layout() {
     { label: 'Blog Management', path: '/blogs', icon: MdCampaign },
     { label: 'IndexNow', path: '/indexnow', icon: MdCampaign },
     { label: 'Invoices', path: '/invoices', icon: MdLocalOffer },
+    { label: 'Client Sessions', path: '/client-sessions', icon: MdEventNote },
     { label: 'Reports & Analytics', path: '/reports', icon: MdBarChart },
     { label: 'Admin Profile', path: '/profile', icon: MdAccountCircle }
   ];
