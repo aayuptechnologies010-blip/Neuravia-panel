@@ -22,11 +22,12 @@ import {
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const GOOGLE_SHEETS = [
-  { label: '1st Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
-  { label: '5th Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
-  { label: '10th Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
-  { label: '16th Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
-  { label: '25th Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
+  { label: 'Main Google Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
+  { label: '1st Session Form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSfWq4Dunoe75bsGcNQGCU-WSCN6HryxtITLsKC-EAwfEaqiOA/viewform?usp=dialog' },
+  { label: '5th Session Form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSfBhvrX83JC5qbTd8vMxnbcke4XcEotsEa7b3KPRqbpBAFaPA/viewform?usp=dialog' },
+  { label: '10th Session Form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSfDm5Q0Zm12Tug4NVNp0LW2bE1Y021_ZGUPpJfziB7v-Wzauw/viewform' },
+  { label: '16th Session Form', url: 'https://docs.google.com/forms/d/e/1FAIpQLScKIFal0naJcw1Ff_EY5YbST16Wzsci9zmi-hh1UuadvIZSTA/viewform?usp=dialog' },
+  { label: '24th Session Form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSeCwwXHa6x5rsQgsqI2GdYW1U3TnX_sbEevHkaOxlZaaqglkQ/viewform' },
 ];
 
 const formatINR = (num) =>
