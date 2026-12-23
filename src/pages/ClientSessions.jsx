@@ -16,11 +16,18 @@ import {
   Check,
   Printer,
   ExternalLink,
+  Edit2,
+  ChevronDown,
 } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-const GOOGLE_SHEET_URL =
-  'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing';
+const GOOGLE_SHEETS = [
+  { label: '1st Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
+  { label: '5th Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
+  { label: '10th Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
+  { label: '16th Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
+  { label: '25th Session Sheet', url: 'https://docs.google.com/spreadsheets/d/1pZs4e3pT2zd594yFkCH15i2sqrXutdco572y9r6o0sw/edit?usp=sharing' },
+];
 
 const formatINR = (num) =>
   new Intl.NumberFormat('en-IN', {
@@ -63,6 +70,8 @@ export default function ClientSessions() {
 
   const [selected, setSelected] = useState(null);
   const [scheduleItem, setScheduleItem] = useState(null);
+  const [editItem, setEditItem] = useState(null);
+  const [showSheetsMenu, setShowSheetsMenu] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showWebhookModal, setShowWebhookModal] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -382,15 +391,34 @@ function onFormSubmit(e) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <a
-            href={GOOGLE_SHEET_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition"
-          >
-            <ExternalLink className="w-4 h-4" />
-            Open Google Sheet
-          </a>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowSheetsMenu((prev) => !prev)}
+              className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition"
+            >
+              <ExternalLink className="w-4 h-4" />
+              Google Sheets
+              <ChevronDown className="w-4 h-4" />
+            </button>
+            {showSheetsMenu && (
+              <div className="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-lg z-30 py-1">
+                {GOOGLE_SHEETS.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setShowSheetsMenu(false)}
+                    className="flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
+                  >
+                    <span>{s.label}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
           <button
             onClick={handleDeduplicate}
             className="px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition"
@@ -511,6 +539,7 @@ function onFormSubmit(e) {
           <table className="w-full text-sm text-left whitespace-nowrap">
             <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 text-xs uppercase tracking-wider">
               <tr>
+                <th className="py-3.5 px-4">Sr. No.</th>
                 <th className="py-3.5 px-4">Timestamp</th>
                 <th className="py-3.5 px-4">Full Name</th>
                 <th className="py-3.5 px-4">Mobile</th>
@@ -542,13 +571,14 @@ function onFormSubmit(e) {
                   </td>
                 </tr>
               ) : (
-                enrollments.map((item) => {
+                enrollments.map((item, idx) => {
                   const completed = (item.sessions || []).filter((s) => s.status === 'Completed').length;
                   const therapistList = Array.from(
                     new Set((item.sessions || []).map((s) => s.therapistName).filter(Boolean))
                   ).join(', ');
                   return (
                     <tr key={item._id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-4 font-semibold text-slate-500">{idx + 1}</td>
                       <td className="py-3 px-4 text-xs text-slate-500">
                         {item.submittedAt || new Date(item.createdAt).toLocaleDateString('en-IN')}
                       </td>
@@ -613,6 +643,13 @@ function onFormSubmit(e) {
                           title="Schedule Session"
                         >
                           <Calendar className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setEditItem({ ...item })}
+                          className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md"
+                          title="Edit Details & Prices"
+                        >
+                          <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handlePrintInvoice(item)}
@@ -952,6 +989,109 @@ function onFormSubmit(e) {
                 Save Session Updates
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Enrollment & Prices Modal */}
+      {editItem && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h2 className="text-lg font-bold text-slate-900">Edit Client & Prices</h2>
+              <button onClick={() => setEditItem(null)} className="text-slate-400 hover:text-slate-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  const res = await fetch(`${API_BASE}/enrollments/${editItem._id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      clientName: editItem.clientName,
+                      mobile: editItem.mobile,
+                      email: editItem.email,
+                      planName: editItem.planName,
+                      totalAmount: Number(editItem.totalAmount) || 0,
+                      paidAmount: Number(editItem.paidAmount) || 0,
+                    }),
+                  });
+                  const json = await res.json();
+                  if (json.success) {
+                    toast.success('Updated successfully!');
+                    setEditItem(null);
+                    fetchEnrollments();
+                  } else {
+                    toast.error(json.message || 'Failed to update');
+                  }
+                } catch {
+                  toast.error('Error updating enrollment');
+                }
+              }}
+              className="space-y-3 text-sm"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Client Name</label>
+                  <input
+                    required
+                    value={editItem.clientName || ''}
+                    onChange={(e) => setEditItem({ ...editItem, clientName: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Mobile</label>
+                  <input
+                    required
+                    value={editItem.mobile || ''}
+                    onChange={(e) => setEditItem({ ...editItem, mobile: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Total Plan Amount (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editItem.totalAmount ?? ''}
+                    onChange={(e) =>
+                      setEditItem({ ...editItem, totalAmount: e.target.value === '' ? '' : Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Paid Amount (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editItem.paidAmount ?? ''}
+                    onChange={(e) =>
+                      setEditItem({ ...editItem, paidAmount: e.target.value === '' ? '' : Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg font-bold text-emerald-700"
+                  />
+                </div>
+              </div>
+              <div className="pt-3 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditItem(null)}
+                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="px-5 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+                  Save Changes
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
