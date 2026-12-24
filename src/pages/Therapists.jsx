@@ -98,6 +98,21 @@ export default function Therapists() {
     }
   };
 
+  const handleToggleVisibility = async (therapist) => {
+    const nextIsActive = therapist.isActive === false;
+    try {
+      const res = await API.put(`/therapists/${therapist._id}`, { isActive: nextIsActive });
+      if (res.data?.success) {
+        setTherapists((current) => current.map((item) =>
+          item._id === therapist._id ? { ...item, isActive: nextIsActive } : item
+        ));
+        toast.success(`${therapist.name} is now ${nextIsActive ? 'visible' : 'hidden'} on the website and app.`);
+      }
+    } catch (err) {
+      toast.error('Failed to update therapist visibility');
+    }
+  };
+
   const fetchSpecialities = async () => {
     try {
       const res = await API.get('/specialities');
@@ -484,7 +499,14 @@ export default function Therapists() {
                     {/* Column 6: Actions */}
                     <td className="py-4 px-5 text-right">
                       <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                        {!t.isActive && (
+                        <button
+                          onClick={() => handleToggleVisibility(t)}
+                          className={`px-2.5 py-1.5 text-xs font-bold rounded-lg transition-colors ${t.isActive === false ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}`}
+                          title={t.isActive === false ? 'Show on website and app' : 'Hide from website and app'}
+                        >
+                          {t.isActive === false ? 'Show' : 'Hide'}
+                        </button>
+                        {!t.isVerified && (
                           <button
                             onClick={() => handleApproveTherapist(t)}
                             className="px-2.5 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
