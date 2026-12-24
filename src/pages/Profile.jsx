@@ -26,6 +26,71 @@ export default function Profile() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const storedUser = JSON.parse(localStorage.getItem('neuravia_admin_user') || '{}');
+  const isSuperAdmin = storedUser?.role !== 'subadmin';
+  const canChangePassword = storedUser?.canChangePassword !== false;
+
+  const ALL_PAGE_OPTIONS = [
+    { label: 'Dashboard', path: '/' },
+    { label: 'Specialities', path: '/specialities' },
+    { label: 'Plans & Pricing', path: '/plans' },
+    { label: 'Therapists', path: '/therapists' },
+    { label: 'Customers', path: '/customers' },
+    { label: 'Client Sessions', path: '/client-sessions' },
+    { label: 'Invoices', path: '/invoices' },
+    { label: 'Enquiries', path: '/enquiries' },
+    { label: 'Announcements', path: '/announcements' },
+    { label: 'Reports & Analytics', path: '/reports' },
+    { label: 'SEO Management', path: '/seo' },
+    { label: 'Blog Management', path: '/blogs' },
+    { label: 'IndexNow', path: '/indexnow' },
+    { label: 'Legal & Policies', path: '/legal' },
+  ];
+
+  const [subAdmins, setSubAdmins] = useState([]);
+  const [subForm, setSubForm] = useState({ name: '', email: '', password: '', allowedPages: ['/client-sessions'] });
+  const [creatingSub, setCreatingSub] = useState(false);
+
+  const fetchSubAdmins = async () => {
+    if (!isSuperAdmin) return;
+    try {
+      const res = await API.get('/auth/sub-admins');
+      if (res.data?.success) setSubAdmins(res.data.data || []);
+    } catch (_) {}
+  };
+
+  useEffect(() => {
+    fetchSubAdmins();
+  }, []);
+
+  const handleCreateSubAdmin = async (e) => {
+    e.preventDefault();
+    setCreatingSub(true);
+    try {
+      const res = await API.post('/auth/sub-admins', subForm);
+      if (res.data?.success) {
+        toast.success('Sub-Admin created!');
+        setSubForm({ name: '', email: '', password: '', allowedPages: ['/client-sessions'] });
+        fetchSubAdmins();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to create sub-admin');
+    } finally {
+      setCreatingSub(false);
+    }
+  };
+
+  const handleDeleteSubAdmin = async (id) => {
+    if (!window.confirm('Delete this sub-admin?')) return;
+    try {
+      await API.delete(`/auth/sub-admins/${id}`);
+      toast.success('Sub-Admin deleted');
+      fetchSubAdmins();
+    } catch {
+      toast.error('Failed to delete');
+    }
+  };
+
   // Profile Form state
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -79,7 +144,7 @@ export default function Profile() {
         setAvatar(u.avatar || '');
 
         // update local storage
-        localStorage.setItem('neuravia_admin_user', JSON.stringify(u));
+        localStorage.setItem('neuravia_admin_user', JSON.stringify({ ...storedUser, ...u }));
       }
     } catch (err) {
       // Fallback from localStorage
@@ -703,6 +768,128 @@ export default function Profile() {
             </div>
 
           </div>
+        </div>
+      )}
+
+      {/* Sub-Admin Management (Super Admin Only) */}
+      {isSuperAdmin && (
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div>
+            <h2 className="text-lg font-bold text-[#083058]">Manage Sub-Admins &amp; Page Access</h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Add admins with specific page access. Login OTP is sent to their email; they cannot change their password.
+            </p>
+          </div>
+
+          <form onSubmit={handleCreateSubAdmin} className="space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                required
+                placeholder="Admin Name *"
+                value={subForm.name}
+                onChange={(e) => setSubForm({ ...subForm, name: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"
+              />
+              <input
+                type="email"
+                required
+                placeholder="Login Email (OTP goes here) *"
+                value={subForm.email}
+                onChange={(e) => setSubForm({ ...subForm, email: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"
+              />
+              <input
+                type="text"
+                required
+                placeholder="Password *"
+                value={subForm.password}
+                onChange={(e) => setSubForm({ ...subForm, password: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"
+              />
+            </div>
+
+            <div>
+              <p className="text-xs font-bold text-slate-700 mb-2">Allowed Pages (Profile &amp; Logout are always included):</p>
+              <div className="flex flex-wrap gap-2">
+                {ALL_PAGE_OPTIONS.map((pg) => {
+                  const checked = subForm.allowedPages.includes(pg.path);
+                  return (
+                    <label
+                      key={pg.path}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition ${
+                        checked ? 'bg-[#083058] text-white border-[#083058]' : 'bg-white text-slate-600 border-slate-200'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        className="hidden"
+                        checked={checked}
+                        onChange={() => {
+                          const next = checked
+                            ? subForm.allowedPages.filter((p) => p !== pg.path)
+                            : [...subForm.allowedPages, pg.path];
+                          setSubForm({ ...subForm, allowedPages: next });
+                        }}
+                      />
+                      {pg.label}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={creatingSub}
+              className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold"
+            >
+              {creatingSub ? 'Creating...' : 'Add Sub-Admin'}
+            </button>
+          </form>
+
+          {subAdmins.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left whitespace-nowrap">
+                <thead className="bg-slate-50 text-slate-600 border-b">
+                  <tr>
+                    <th className="py-2.5 px-3">Name</th>
+                    <th className="py-2.5 px-3">Email</th>
+                    <th className="py-2.5 px-3">Password</th>
+                    <th className="py-2.5 px-3">Logins</th>
+                    <th className="py-2.5 px-3">Active Time</th>
+                    <th className="py-2.5 px-3">Last Login</th>
+                    <th className="py-2.5 px-3">Allowed Pages</th>
+                    <th className="py-2.5 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {subAdmins.map((sa) => (
+                    <tr key={sa._id}>
+                      <td className="py-2.5 px-3 font-semibold text-slate-900">{sa.name}</td>
+                      <td className="py-2.5 px-3 text-slate-600">{sa.email}</td>
+                      <td className="py-2.5 px-3 font-mono text-slate-800">{sa.plainPassword || '••••••'}</td>
+                      <td className="py-2.5 px-3 font-bold text-teal-700">{sa.loginCount || 0}</td>
+                      <td className="py-2.5 px-3 text-slate-700">{sa.totalActiveMinutes || 0} mins</td>
+                      <td className="py-2.5 px-3 text-slate-500">
+                        {sa.lastLoginAt ? new Date(sa.lastLoginAt).toLocaleString('en-IN') : 'Never'}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600">{(sa.allowedPages || []).join(', ') || 'None'}</td>
+                      <td className="py-2.5 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSubAdmin(sa._id)}
+                          className="text-rose-600 hover:underline font-semibold"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

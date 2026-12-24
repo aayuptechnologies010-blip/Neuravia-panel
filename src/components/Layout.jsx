@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, NavLink, useNavigate, Link } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, Link, Navigate } from 'react-router-dom';
 import {
   MdDashboard,
   MdEventNote,
@@ -44,7 +44,14 @@ export default function Layout() {
     window.addEventListener('admin_profile_updated', handleProfileSync);
     window.addEventListener('storage', handleProfileSync);
 
-    return () => {
+    if (!isSuperAdmin) {
+    const allowed = new Set([...(user?.allowedPages || []), '/profile']);
+    if (!allowed.has(location.pathname)) {
+      return <Navigate to="/profile" replace />;
+    }
+  }
+
+  return () => {
       window.removeEventListener('admin_profile_updated', handleProfileSync);
       window.removeEventListener('storage', handleProfileSync);
     };
@@ -68,7 +75,7 @@ export default function Layout() {
     });
   };
 
-  const navItems = [
+  const allNavItems = [
     { label: 'Dashboard', path: '/', icon: MdDashboard },
     // { label: 'Bookings', path: '/bookings', icon: MdEventNote },
     { label: 'Specialities', path: '/specialities', icon: MdCategory },
@@ -86,6 +93,33 @@ export default function Layout() {
     { label: 'Legal & Policies', path: '/legal', icon: MdGavel },
     { label: 'Admin Profile', path: '/profile', icon: MdAccountCircle }
   ];
+
+  const user = JSON.parse(localStorage.getItem('neuravia_admin_user') || '{}');
+  const isSuperAdmin = user?.role !== 'subadmin';
+  const navItems = isSuperAdmin
+    ? allNavItems
+    : allNavItems.filter(
+        (item) => item.path === '/profile' || (user?.allowedPages || []).includes(item.path)
+      );
+
+  useEffect(() => {
+    const token = localStorage.getItem('neuravia_admin_token');
+    if (!token) return;
+    const timer = setInterval(() => {
+      fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/auth/heartbeat`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }, 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (!isSuperAdmin) {
+    const allowed = new Set([...(user?.allowedPages || []), '/profile']);
+    if (!allowed.has(location.pathname)) {
+      return <Navigate to="/profile" replace />;
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#fbfdfc] flex font-sans text-slate-800">
@@ -125,7 +159,14 @@ export default function Layout() {
           </div>
           {navItems.map((item) => {
             const Icon = item.icon;
-            return (
+            if (!isSuperAdmin) {
+    const allowed = new Set([...(user?.allowedPages || []), '/profile']);
+    if (!allowed.has(location.pathname)) {
+      return <Navigate to="/profile" replace />;
+    }
+  }
+
+  return (
               <NavLink
                 key={item.path}
                 to={item.path}
